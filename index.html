@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAP Document Classification v2 — Architecture</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Source+Sans+3:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a1628;
+    --navy-mid: #12233d;
+    --navy-light: #1a3155;
+    --teal: #00b4d8;
+    --teal-glow: #00d4ff;
+    --teal-dim: #0891b2;
+    --green: #22c55e;
+    --green-glow: #4ade80;
+    --amber: #f59e0b;
+    --amber-glow: #fbbf24;
+    --coral: #f43f5e;
+    --purple: #a78bfa;
+    --slate: #94a3b8;
+    --slate-dim: #64748b;
+    --white: #f1f5f9;
+    --white-bright: #ffffff;
+    --card-bg: rgba(18, 35, 61, 0.7);
+    --card-border: rgba(0, 180, 216, 0.15);
+    --glow-teal: 0 0 20px rgba(0, 180, 216, 0.3);
+    --glow-green: 0 0 20px rgba(34, 197, 94, 0.3);
+    --glow-amber: 0 0 20px rgba(245, 158, 11, 0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'Source Sans 3', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0, 180, 216, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 180, 216, 0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 48px 32px 64px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ─── HEADER ─── */
+  .header {
+    text-align: center;
+    margin-bottom: 56px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease-out 0.2s forwards;
+  }
+
+  .header .tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--teal);
+    background: rgba(0, 180, 216, 0.1);
+    border: 1px solid rgba(0, 180, 216, 0.25);
+    padding: 6px 18px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+  }
+
+  .header h1 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 42px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--white-bright);
+    margin-bottom: 12px;
+  }
+
+  .header h1 span { color: var(--teal); }
+
+  .header p {
+    font-size: 17px;
+    color: var(--slate);
+    font-weight: 300;
+    max-width: 640px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* ─── SECTION TITLES ─── */
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--slate-dim);
+    margin-bottom: 20px;
+    padding-left: 2px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease-out forwards;
+  }
+
+  /* ─── SPECIALIST MODELS ─── */
+  .models-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 56px;
+  }
+
+  .model-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 28px 24px 24px;
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(24px);
+    backdrop-filter: blur(12px);
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+
+  .model-card:hover {
+    border-color: rgba(0, 180, 216, 0.35);
+    box-shadow: var(--glow-teal);
+  }
+
+  .model-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 14px 14px 0 0;
+  }
+
+  .model-card:nth-child(1)::before { background: linear-gradient(90deg, var(--teal), var(--teal-dim)); }
+  .model-card:nth-child(2)::before { background: linear-gradient(90deg, var(--green), var(--teal)); }
+  .model-card:nth-child(3)::before { background: linear-gradient(90deg, var(--amber), var(--coral)); }
+
+  .model-card .badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+  }
+
+  .model-card:nth-child(1) .badge { background: rgba(0,180,216,0.15); color: var(--teal); }
+  .model-card:nth-child(2) .badge { background: rgba(34,197,94,0.15); color: var(--green); }
+  .model-card:nth-child(3) .badge { background: rgba(245,158,11,0.15); color: var(--amber); }
+
+  .model-card h3 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--white-bright);
+    margin-bottom: 10px;
+  }
+
+  .model-card .desc {
+    font-size: 14px;
+    color: var(--slate);
+    line-height: 1.55;
+    margin-bottom: 16px;
+  }
+
+  .model-card .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .chip {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: var(--slate);
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+
+  .model-card .note {
+    font-size: 12.5px;
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  .model-card:nth-child(1) .note { color: var(--teal-dim); }
+  .model-card:nth-child(2) .note { color: var(--teal-dim); }
+  .model-card:nth-child(3) .note { color: var(--amber); }
+
+  /* ─── PIPELINE FLOW ─── */
+  .pipeline-section {
+    margin-bottom: 56px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease-out forwards;
+  }
+
+  .pipeline-track {
+    position: relative;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 36px 28px;
+    backdrop-filter: blur(12px);
+  }
+
+  .pipeline-hflow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0;
+    padding: 4px 0;
+    width: 100%;
+  }
+
+  .pipeline-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    position: relative;
+    z-index: 1;
+    flex: 0 1 auto;
+  }
+
+  .node-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    position: relative;
+    transition: transform 0.25s, box-shadow 0.25s;
+  }
+
+  .node-icon:hover { transform: scale(1.1); }
+
+  .node-icon.source { background: rgba(0,180,216,0.12); border: 1px solid rgba(0,180,216,0.25); }
+  .node-icon.extract { background: rgba(0,180,216,0.12); border: 1px solid rgba(0,180,216,0.25); }
+  .node-icon.lang { background: rgba(167,139,250,0.12); border: 1px solid rgba(167,139,250,0.25); }
+  .node-icon.feat { background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.25); }
+  .node-icon.ensemble { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.25); }
+  .node-icon.calibrate { background: rgba(244,63,94,0.12); border: 1px solid rgba(244,63,94,0.25); }
+  .node-icon.gemini { background: rgba(167,139,250,0.12); border: 1px solid rgba(167,139,250,0.25); }
+  .node-icon.publish { background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.25); }
+  .node-icon.qc { background: rgba(0,180,216,0.12); border: 1px solid rgba(0,180,216,0.25); }
+
+  .node-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--slate);
+    text-align: center;
+    max-width: 85px;
+    line-height: 1.3;
+  }
+
+  .arrow-right {
+    flex: 1 1 0;
+    height: 2px;
+    background: rgba(0, 180, 216, 0.2);
+    z-index: 1;
+    margin-top: -16px;
+    min-width: 16px;
+    position: relative;
+  }
+
+  .arrow-right::after {
+    content: '';
+    position: absolute;
+    right: -1px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 5px solid transparent;
+    border-left: 6px solid rgba(0, 180, 216, 0.35);
+  }
+
+  /* Parallel inline block */
+  .parallel-inline {
+    flex: 0 0 auto;
+    background: rgba(0,180,216,0.04);
+    border: 1px dashed rgba(0,180,216,0.2);
+    border-radius: 14px;
+    padding: 12px 20px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    position: relative;
+    transition: box-shadow 0.3s;
+  }
+
+  .parallel-inline-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    color: var(--slate-dim);
+    text-align: center;
+    margin-bottom: 2px;
+  }
+
+  .p-branch {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    transition: background 0.2s, box-shadow 0.2s;
+  }
+
+  .p-branch.b-teal { background: rgba(0,180,216,0.08); border: 1px solid rgba(0,180,216,0.15); }
+  .p-branch.b-green { background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.15); }
+  .p-branch.b-amber { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.15); }
+
+  .p-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .p-name {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--white);
+    white-space: nowrap;
+  }
+
+  /* Active states */
+  .p-branch.active {
+    box-shadow: 0 0 12px rgba(0, 212, 255, 0.3);
+  }
+  .p-branch.active .p-dot {
+    box-shadow: 0 0 8px currentColor;
+    animation: dotPulse 1s ease-in-out infinite;
+  }
+
+  @keyframes dotPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.5); }
+  }
+
+  /* ─── DETAIL CARDS (bottom row) ─── */
+  .details-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 48px;
+  }
+
+  .detail-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 24px 20px 20px;
+    opacity: 0;
+    transform: translateY(20px);
+    backdrop-filter: blur(12px);
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+
+  .detail-card:hover {
+    border-color: rgba(0, 180, 216, 0.3);
+    box-shadow: var(--glow-teal);
+  }
+
+  .detail-card .detail-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .detail-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+  }
+
+  .detail-card:nth-child(1) .detail-icon { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.2); }
+  .detail-card:nth-child(2) .detail-icon { background: rgba(244,63,94,0.12); border: 1px solid rgba(244,63,94,0.2); }
+  .detail-card:nth-child(3) .detail-icon { background: rgba(167,139,250,0.12); border: 1px solid rgba(167,139,250,0.2); }
+  .detail-card:nth-child(4) .detail-icon { background: rgba(0,180,216,0.12); border: 1px solid rgba(0,180,216,0.2); }
+
+  .detail-card h4 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--white-bright);
+  }
+
+  .detail-card .detail-body {
+    font-size: 13px;
+    color: var(--slate);
+    line-height: 1.6;
+    margin-bottom: 14px;
+  }
+
+  .detail-card .detail-body strong {
+    color: var(--white);
+    font-weight: 600;
+  }
+
+  .detail-stat {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 6px;
+    display: inline-block;
+  }
+
+  .detail-card:nth-child(1) .detail-stat { background: rgba(245,158,11,0.1); color: var(--amber); }
+  .detail-card:nth-child(2) .detail-stat { background: rgba(244,63,94,0.1); color: var(--coral); }
+  .detail-card:nth-child(3) .detail-stat { background: rgba(34,197,94,0.1); color: var(--green); }
+  .detail-card:nth-child(4) .detail-stat { background: rgba(0,180,216,0.1); color: var(--teal); }
+
+  /* ─── HEADLINE METRIC ─── */
+  .metric-banner {
+    background: linear-gradient(135deg, rgba(0,180,216,0.08), rgba(34,197,94,0.08));
+    border: 1px solid rgba(0,180,216,0.2);
+    border-radius: 16px;
+    padding: 40px 24px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+    align-items: center;
+    justify-items: center;
+    gap: 0;
+    opacity: 0;
+    animation: fadeUp 0.7s ease-out forwards;
+    backdrop-filter: blur(12px);
+    margin-bottom: 56px;
+  }
+
+  .metric-item {
+    text-align: center;
+    padding: 0 12px;
+    width: 100%;
+  }
+
+  .metric-value {
+    font-family: 'Source Serif 4', serif;
+    font-size: 46px;
+    font-weight: 700;
+    color: var(--teal-glow);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .metric-value.green { color: var(--green-glow); }
+  .metric-value.amber { color: var(--amber-glow); }
+
+  .metric-label {
+    font-size: 12.5px;
+    color: var(--slate-dim);
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    line-height: 1.4;
+  }
+
+  .metric-divider {
+    width: 1px;
+    height: 52px;
+    background: rgba(255,255,255,0.08);
+    flex-shrink: 0;
+  }
+
+  /* ─── NODE ACTIVE ANIMATION ─── */
+  .node-icon.active {
+    box-shadow: 0 0 16px rgba(0, 212, 255, 0.4);
+  }
+
+  .node-icon.active::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 18px;
+    border: 2px solid var(--teal-glow);
+    animation: ringPulse 1.2s ease-out infinite;
+  }
+
+  @keyframes ringPulse {
+    0% { opacity: 0.6; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.35); }
+  }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .anim-in { animation: fadeUp 0.6s ease-out forwards; }
+
+  /* ─── FOOTER ─── */
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    font-size: 12px;
+    color: var(--slate-dim);
+    opacity: 0;
+    animation: fadeUp 0.6s ease-out 2s forwards;
+  }
+
+  .footer span { color: var(--teal-dim); font-weight: 600; }
+
+  .footer-author {
+    font-weight: 500;
+    color: var(--slate);
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 1100px) {
+    .models-grid { grid-template-columns: 1fr; }
+    .details-grid { grid-template-columns: repeat(2, 1fr); }
+    .pipeline-track { overflow-x: auto; }
+    .pipeline-hflow { min-width: 900px; }
+    .metric-banner { grid-template-columns: 1fr auto 1fr; gap: 16px; row-gap: 24px; }
+  }
+
+  @media (max-width: 680px) {
+    .header h1 { font-size: 28px; }
+    .details-grid { grid-template-columns: 1fr; }
+    .metric-banner { grid-template-columns: 1fr; gap: 20px; }
+    .metric-divider { width: 56px; height: 1px; justify-self: center; }
+    .container { padding: 32px 16px 48px; }
+    .impact-grid { grid-template-columns: 1fr; }
+    .rate-big { font-size: 52px !important; }
+  }
+
+  /* ─── IMPACT SECTION ─── */
+  .impact-section {
+    opacity: 0;
+    animation: fadeUp 0.7s ease-out forwards;
+    animation-delay: 2.3s;
+    margin-bottom: 48px;
+  }
+
+  .impact-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 20px;
+  }
+
+  .impact-main-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 28px 28px 24px;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(12px);
+  }
+
+  .impact-main-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--green), var(--teal));
+  }
+
+  .impact-card-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--slate-dim);
+    margin-bottom: 24px;
+  }
+
+  .rate-hero {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .rate-sub {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--slate-dim);
+    margin-bottom: 6px;
+    letter-spacing: 0.3px;
+  }
+
+  .rate-big {
+    font-family: 'Source Serif 4', serif;
+    font-size: 72px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .rate-big.new { color: var(--green-glow); }
+
+  .rate-prev {
+    font-size: 13px;
+    color: var(--slate-dim);
+    margin-top: 10px;
+    font-weight: 400;
+  }
+
+  .rate-prev span {
+    color: var(--slate);
+    font-weight: 600;
+  }
+
+  .rate-formula {
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--slate-dim);
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 8px;
+    padding: 8px 16px;
+    margin-bottom: 18px;
+  }
+
+  .rate-bottom-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+  }
+
+  .rate-delta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--white-bright);
+    background: var(--green);
+    padding: 6px 20px;
+    border-radius: 8px;
+  }
+
+  .rate-target {
+    font-size: 14px;
+    color: var(--slate-dim);
+    font-weight: 500;
+  }
+
+  /* OOS Stat Cards */
+  .oos-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .oos-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 18px 22px 14px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex: 1;
+    opacity: 0;
+    transform: translateX(20px);
+    backdrop-filter: blur(12px);
+    transition: border-color 0.3s, box-shadow 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .oos-card:hover {
+    border-color: rgba(0, 180, 216, 0.3);
+    box-shadow: var(--glow-teal);
+  }
+
+  .oos-value {
+    font-family: 'Source Serif 4', serif;
+    font-size: 30px;
+    font-weight: 700;
+    min-width: 90px;
+    flex-shrink: 0;
+  }
+
+  .oos-value.teal { color: var(--teal-glow); }
+  .oos-value.amber { color: var(--amber-glow); }
+  .oos-value.green { color: var(--green-glow); }
+
+  .oos-info { flex: 1; min-width: 140px; }
+
+  .oos-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--white-bright);
+    margin-bottom: 2px;
+  }
+
+  .oos-desc {
+    font-size: 12px;
+    color: var(--slate-dim);
+  }
+
+  .oos-bar-track {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: rgba(255,255,255,0.04);
+  }
+
+  .oos-bar {
+    height: 100%;
+    width: 0;
+    border-radius: 0 3px 3px 0;
+    transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .oos-bar.teal-bg { background: linear-gradient(90deg, var(--teal-dim), var(--teal-glow)); }
+  .oos-bar.amber-bg { background: linear-gradient(90deg, var(--amber), var(--amber-glow)); }
+  .oos-bar.green-bg { background: var(--green); }
+
+  /* Footnote */
+  .impact-footnote {
+    font-size: 11.5px;
+    color: var(--slate-dim);
+    margin-top: 18px;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.02);
+    border-left: 3px solid rgba(0,180,216,0.2);
+    border-radius: 0 8px 8px 0;
+    line-height: 1.55;
+    font-style: italic;
+  }
+
+  @media (max-width: 1100px) {
+    .impact-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="tag">DAP Document Classification</div>
+    <h1>Purpose-Built <span>Specialist Models</span></h1>
+    <p>QC acceptance rate at ~91%* on backtested February data. A calibrated ensemble of three specialist classifiers — now live in production across 76 categories and 65+ languages.</p>
+  </div>
+
+  <!-- HEADLINE METRICS -->
+  <div class="section-label" style="animation-delay: 0.4s;">01 &mdash; Results</div>
+  <div class="metric-banner" style="animation-delay: 0.5s;">
+    <div class="metric-item">
+      <div class="metric-value" id="metricAcceptance">0%</div>
+      <div class="metric-label">QC Acceptance Rate (Feb backtest)*</div>
+    </div>
+    <div class="metric-divider"></div>
+    <div class="metric-item">
+      <div class="metric-value green" id="metricCategories">0</div>
+      <div class="metric-label">Taxonomy Categories</div>
+    </div>
+    <div class="metric-divider"></div>
+    <div class="metric-item">
+      <div class="metric-value amber" id="metricLangs">0+</div>
+      <div class="metric-label">Languages Supported</div>
+    </div>
+    <div class="metric-divider"></div>
+    <div class="metric-item">
+      <div class="metric-value" id="metricDocs">0K+</div>
+      <div class="metric-label">Documents / Day</div>
+    </div>
+  </div>
+
+
+  <!-- OOS DETECTION & ACCEPTANCE RATE IMPACT -->
+  <div class="section-label" style="animation-delay: 0.7s;">02 &mdash; OOS Detection &amp; Acceptance Rate Impact</div>
+  <div class="impact-section" id="impactSection">
+
+    <div class="impact-grid">
+
+      <!-- Left: Acceptance Rate Projection -->
+      <div class="impact-main-card">
+        <div class="impact-card-label">Acceptance Rate Projection</div>
+        <div class="rate-hero">
+          <div class="rate-sub">Projected (v2)</div>
+          <div class="rate-big new" id="rateNew">0%</div>
+          <div class="rate-prev">up from <span id="rateOld">65%</span> in v1 prod</div>
+        </div>
+        <div class="rate-formula">
+          65% + (74% fix rate × 35% rejections) ≈ 91%
+        </div>
+        <div class="rate-bottom-row">
+          <div class="rate-delta" id="rateDelta">+0 pp</div>
+        </div>
+      </div>
+
+      <!-- Right: OOS Stat Cards -->
+      <div class="oos-stats">
+
+        <div class="oos-card" data-delay="1.8">
+          <div class="oos-value teal" id="oosFixRate">0%</div>
+          <div class="oos-info">
+            <div class="oos-title">OOS Fix Rate</div>
+            <div class="oos-desc">1,727 of 2,333 OOS errors fixed</div>
+          </div>
+          <div class="oos-bar-track"><div class="oos-bar teal-bg" data-width="74"></div></div>
+        </div>
+
+        <div class="oos-card" data-delay="1.05">
+          <div class="oos-value amber" id="oosPersistent">0</div>
+          <div class="oos-info">
+            <div class="oos-title">Persistent OOS</div>
+            <div class="oos-desc">Generally attributable to causal variations in source data</div>
+          </div>
+          <div class="oos-bar-track"><div class="oos-bar amber-bg" data-width="26"></div></div>
+        </div>
+
+        <div class="oos-card" data-delay="1.2">
+          <div class="oos-value green" id="oosRegression">0</div>
+          <div class="oos-info">
+            <div class="oos-title">New OOS Regressions</div>
+            <div class="oos-desc">No new OOS errors introduced</div>
+          </div>
+          <div class="oos-bar-track"><div class="oos-bar green-bg" data-width="0"></div></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Asterisk note -->
+    <div class="impact-footnote">
+      * QC acceptance rate is based on events that entered analyst QC review. Events auto-closed by the earlier model were excluded from this analysis as no ground-truth labels are available for those documents.
+    </div>
+
+  </div>
+
+
+  <!-- SPECIALIST MODELS -->
+  <div class="section-label" style="animation-delay: 1.4s;">03 &mdash; Base Models</div>
+  <div class="models-grid">
+
+    <div class="model-card" data-delay="1.5">
+      <div class="badge">Embedding Classifier</div>
+      <h3>BGE-M3 + MLP</h3>
+      <p class="desc">1024-dim BGE-M3 embeddings concatenated with <strong>71 engineered features</strong> (doc length, language score, section count, numeric ratio, header patterns) into MLP classifier.</p>
+      <div class="chips">
+        <span class="chip">1024-dim emb</span>
+        <span class="chip">71 features</span>
+        <span class="chip">1095-dim input</span>
+        <span class="chip">76-class output</span>
+      </div>
+      <p class="note">Engineered features = single highest-value addition to the meta-learner</p>
+    </div>
+
+    <div class="model-card" data-delay="1.65">
+      <div class="badge">Nearest Neighbor</div>
+      <h3>Weaviate KNN (k=5)</h3>
+      <p class="desc">Gemini text-embedding-002 vectors indexed in HNSW (DOT product, ef=512). Classifies by <strong>majority vote of 5 nearest neighbors</strong> weighted by cosine similarity.</p>
+      <div class="chips">
+        <span class="chip">Gemini embeddings</span>
+        <span class="chip">HNSW index</span>
+        <span class="chip">k=5 neighbors</span>
+        <span class="chip">DOT product</span>
+      </div>
+      <p class="note">"What does this look like vs. docs analysts already verified?"</p>
+    </div>
+
+    <div class="model-card" data-delay="0.9">
+      <div class="badge">Best Standalone</div>
+      <h3>mmBERT Encoder</h3>
+      <p class="desc">Fine-tuned jhu-clsp/mmBERT (ModernBERT) with Flash Attention 2, BF16, 4096-token context window. <strong>Best individual model: 0.687 macro F1.</strong></p>
+      <div class="chips">
+        <span class="chip">ModernBERT</span>
+        <span class="chip">Flash Attn 2</span>
+        <span class="chip">4096 tokens</span>
+        <span class="chip">BF16</span>
+        <span class="chip">65+ langs</span>
+      </div>
+      <p class="note">Strongest on rare classes — routing override preserves this advantage</p>
+    </div>
+
+  </div>
+
+  <!-- PIPELINE FLOW -->
+  <div class="section-label" style="animation-delay: 2s;">04 &mdash; Live Pipeline</div>
+  <div class="pipeline-section" style="animation-delay: 2.1s;">
+    <div class="pipeline-track">
+
+      <div class="pipeline-hflow" id="pipelineFlow">
+
+        <div class="pipeline-node" data-step="0">
+          <div class="node-icon source">📄</div>
+          <span class="node-label">Source Event</span>
+        </div>
+        <div class="arrow-right"></div>
+
+        <div class="pipeline-node" data-step="1">
+          <div class="node-icon extract">🔍</div>
+          <span class="node-label">Text Extraction</span>
+        </div>
+        <div class="arrow-right"></div>
+
+        <div class="pipeline-node" data-step="2">
+          <div class="node-icon lang">🌐</div>
+          <span class="node-label">Language Detection</span>
+        </div>
+        <div class="arrow-right"></div>
+
+        <div class="pipeline-node" data-step="3">
+          <div class="node-icon feat">⚙️</div>
+          <span class="node-label">Feature Engineering</span>
+        </div>
+        <div class="arrow-right"></div>
+
+        <!-- Parallel models as inline stack -->
+        <div class="parallel-inline" id="parallelBranches">
+          <div class="parallel-inline-label">Parallel Inference</div>
+          <div class="p-branch b-teal" data-step="4">
+            <span class="p-dot" style="background:var(--teal)"></span>
+            <span class="p-name">BGE-M3 + MLP</span>
+          </div>
+          <div class="p-branch b-green" data-step="5">
+            <span class="p-dot" style="background:var(--green)"></span>
+            <span class="p-name">Weaviate KNN</span>
+          </div>
+          <div class="p-branch b-amber" data-step="6">
+            <span class="p-dot" style="background:var(--amber)"></span>
+            <span class="p-name">mmBERT</span>
+          </div>
+        </div>
+        <div class="arrow-right"></div>
+
+        <div class="pipeline-node" data-step="7">
+          <div class="node-icon ensemble">📊</div>
+          <span class="node-label">Ensemble Inference</span>
+        </div>
+        <div class="arrow-right"></div>
+
+        <div class="pipeline-node" data-step="8">
+          <div class="node-icon calibrate">🎯</div>
+          <span class="node-label">Confidence Calibration</span>
+        </div>
+        <div class="arrow-right"></div>
+
+        <div class="pipeline-node" data-step="9">
+          <div class="node-icon gemini">✨</div>
+          <span class="node-label">Gemini Gate</span>
+        </div>
+        <div class="arrow-right"></div>
+
+        <div class="pipeline-node" data-step="10">
+          <div class="node-icon publish">📡</div>
+          <span class="node-label">Publish</span>
+        </div>
+        <div class="arrow-right"></div>
+
+        <div class="pipeline-node" data-step="11">
+          <div class="node-icon qc">✅</div>
+          <span class="node-label">Analyst QC</span>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- DETAIL CARDS -->
+  <div class="section-label" style="animation-delay: 2.3s;">05 &mdash; Under the Hood</div>
+  <div class="details-grid">
+
+    <div class="detail-card" data-delay="2.4">
+      <div class="detail-header">
+        <div class="detail-icon">📈</div>
+        <h4>Ensemble Inference</h4>
+      </div>
+      <p class="detail-body">XGBoost meta-learner stacks <strong>3 × 76 calibrated probabilities + model agreement features = 272-dim</strong> input. Trained with Optuna hyperparameter optimization.</p>
+      <span class="detail-stat">64.1% macro F1</span>
+    </div>
+
+    <div class="detail-card" data-delay="2.55">
+      <div class="detail-header">
+        <div class="detail-icon">🎯</div>
+        <h4>Confidence Calibration</h4>
+      </div>
+      <p class="detail-body">Temperature scaling aligns predicted probabilities with actual accuracy. When the model says <strong>80% confident, it's right 80% of the time.</strong> Enables a gradual shift toward <strong>straight-through processing (STP)</strong> and reduced reliance on human-in-the-loop review.</p>
+      <span class="detail-stat">Path towards STP</span>
+    </div>
+
+    <div class="detail-card" data-delay="2.7">
+      <div class="detail-header">
+        <div class="detail-icon">⭐</div>
+        <h4>Gemini Validation Gate</h4>
+      </div>
+      <p class="detail-body">Calibrated confidence scores route documents intelligently: high-confidence predictions pass through automatically, uncertain cases get <strong>LLM verification</strong>. The LLM now does what it's best at — focused confirm/deny.</p>
+      <span class="detail-stat">Smart routing · Less LLM cost</span>
+    </div>
+
+    <div class="detail-card" data-delay="2.85">
+      <div class="detail-header">
+        <div class="detail-icon">☁️</div>
+        <h4>Infrastructure</h4>
+      </div>
+      <p class="detail-body"><strong>Spanner persistence</strong> for predictions + corrections. <strong>Cloud Monitoring</strong> for throughput, latency, model drift. Production-grade observability.</p>
+      <span class="detail-stat">GKE · Pub/Sub · Spanner</span>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <div>DAP Document Classification v2 &mdash; <span>MSCI</span></div>
+    <div class="footer-author">Shubham Patil</div>
+  </div>
+
+</div>
+
+<script>
+  // ─── SCROLL / LOAD ANIMATIONS ───
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const delay = entry.target.dataset.delay || 0;
+        setTimeout(() => {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+          entry.target.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
+        }, parseFloat(delay) * 1000);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.model-card, .detail-card').forEach(el => observer.observe(el));
+
+  // ─── PIPELINE STEP ANIMATION ───
+  const pipeNodes = document.querySelectorAll('.pipeline-node');
+  const pBranches = document.querySelectorAll('.p-branch');
+
+  // Sequence: steps 0-3 (pre), parallel (4,5,6 together), steps 7-11 (post)
+  const sequence = [
+    { type: 'node', step: 0 },
+    { type: 'node', step: 1 },
+    { type: 'node', step: 2 },
+    { type: 'node', step: 3 },
+    { type: 'parallel' },
+    { type: 'node', step: 7 },
+    { type: 'node', step: 8 },
+    { type: 'node', step: 9 },
+    { type: 'node', step: 10 },
+    { type: 'node', step: 11 },
+  ];
+  let seqIdx = 0;
+
+  function clearAllActive() {
+    pipeNodes.forEach(n => n.querySelector('.node-icon').classList.remove('active'));
+    pBranches.forEach(b => b.classList.remove('active'));
+  }
+
+  function animateStep() {
+    clearAllActive();
+    const step = sequence[seqIdx];
+    if (step.type === 'parallel') {
+      pBranches.forEach(b => b.classList.add('active'));
+    } else {
+      const node = document.querySelector(`.pipeline-node[data-step="${step.step}"]`);
+      if (node) node.querySelector('.node-icon').classList.add('active');
+    }
+    seqIdx = (seqIdx + 1) % sequence.length;
+  }
+
+  setTimeout(() => {
+    animateStep();
+    setInterval(animateStep, 900);
+  }, 2200);
+
+  // ─── COUNTER ANIMATION ───
+  function animateCounter(el, target, suffix = '', duration = 1600) {
+    const start = performance.now();
+    const isPercent = suffix === '%';
+
+    function update(now) {
+      const elapsed = now - start;
+      const progress = Math.min(elapsed / duration, 1);
+      // Ease out cubic
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = Math.round(eased * target);
+      el.textContent = current + suffix;
+      if (progress < 1) requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+  }
+
+  // Trigger counters when metric banner scrolls into view
+  const metricBanner = document.querySelector('.metric-banner');
+  const metricObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          animateCounter(document.getElementById('metricAcceptance'), 91, '%*');
+          animateCounter(document.getElementById('metricCategories'), 76, '');
+          animateCounter(document.getElementById('metricLangs'), 65, '+');
+          animateCounter(document.getElementById('metricDocs'), 10, 'K+');
+        }, 300);
+        metricObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.3 });
+
+  metricObserver.observe(metricBanner);
+
+  // ─── IMPACT SECTION ANIMATIONS ───
+  const impactSection = document.getElementById('impactSection');
+  const impactObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        // Animate the rate numbers
+        setTimeout(() => {
+          animateCounter(document.getElementById('rateNew'), 91, '%', 1800);
+          // Delta with a delay
+          setTimeout(() => {
+            document.getElementById('rateDelta').textContent = '+26 pp';
+          }, 1400);
+        }, 300);
+
+        // Animate OOS stat cards
+        setTimeout(() => {
+          animateCounter(document.getElementById('oosFixRate'), 74, '%', 1400);
+        }, 500);
+        setTimeout(() => {
+          animateCounter(document.getElementById('oosPersistent'), 606, '', 1200);
+        }, 700);
+        setTimeout(() => {
+          document.getElementById('oosRegression').textContent = '0';
+        }, 900);
+
+        // Slide in OOS cards
+        document.querySelectorAll('.oos-card').forEach((card, i) => {
+          setTimeout(() => {
+            card.style.opacity = '1';
+            card.style.transform = 'translateX(0)';
+            card.style.transition = 'opacity 0.5s ease-out, transform 0.5s ease-out';
+            // Animate the bar
+            const bar = card.querySelector('.oos-bar');
+            if (bar) {
+              setTimeout(() => {
+                bar.style.width = bar.dataset.width + '%';
+              }, 400);
+            }
+          }, 400 + i * 180);
+        });
+
+        impactObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.2 });
+
+  impactObserver.observe(impactSection);
+
+  // Patch animateCounter to handle decimals
+  const _origAnimateCounter = animateCounter;
+  animateCounter = function(el, target, suffix, duration) {
+    suffix = suffix || '';
+    duration = duration || 1600;
+    const start = performance.now();
+    const isDecimal = target % 1 !== 0;
+
+    function update(now) {
+      const elapsed = now - start;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = isDecimal
+        ? (eased * target).toFixed(2)
+        : Math.round(eased * target);
+      el.textContent = current + suffix;
+      if (progress < 1) requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+  };
+</script>
+
+</body>
+</html>
