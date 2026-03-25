@@ -86,14 +86,23 @@
 
   .header h1 {
     font-family: 'Source Serif 4', serif;
-    font-size: 42px;
+    font-size: 54px;
     font-weight: 700;
     line-height: 1.15;
     color: var(--white-bright);
-    margin-bottom: 12px;
+    margin-bottom: 8px;
   }
 
   .header h1 span { color: var(--teal); }
+
+  .header .subtitle {
+    font-family: 'Source Serif 4', serif;
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--slate);
+    margin-bottom: 16px;
+    letter-spacing: 0.5px;
+  }
 
   .header p {
     font-size: 17px;
@@ -525,6 +534,44 @@
 
   .anim-in { animation: fadeUp 0.6s ease-out forwards; }
 
+  /* ─── NEW COMPONENT HIGHLIGHT ─── */
+  .new-component {
+    position: relative;
+  }
+
+  .new-component .node-icon {
+    box-shadow: 0 0 12px rgba(34, 197, 94, 0.25), inset 0 0 8px rgba(34, 197, 94, 0.08);
+    border: 1.5px solid rgba(34, 197, 94, 0.4) !important;
+  }
+
+  .parallel-inline.new-component {
+    border-color: rgba(34, 197, 94, 0.3);
+    box-shadow: 0 0 16px rgba(34, 197, 94, 0.12);
+    background: rgba(34, 197, 94, 0.04);
+  }
+
+  .new-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--navy);
+    background: var(--green);
+    padding: 2px 7px;
+    border-radius: 4px;
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    z-index: 5;
+    box-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
+    animation: badgePulse 2.5s ease-in-out infinite;
+  }
+
+  @keyframes badgePulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
+
   /* ─── FOOTER ─── */
   .footer {
     display: flex;
@@ -556,7 +603,7 @@
   }
 
   @media (max-width: 680px) {
-    .header h1 { font-size: 28px; }
+    .header h1 { font-size: 36px; }
     .details-grid { grid-template-columns: 1fr; }
     .metric-banner { grid-template-columns: 1fr; gap: 20px; }
     .metric-divider { width: 56px; height: 1px; justify-self: center; }
@@ -774,9 +821,10 @@
 
   <!-- HEADER -->
   <div class="header">
-    <div class="tag">DAP Document Classification</div>
-    <h1>Purpose-Built <span>Specialist Models</span></h1>
-    <p>QC acceptance rate at ~91%* on backtested February data. A calibrated ensemble of three specialist classifiers — now live in production across 76 categories and 65+ languages.</p>
+    <div class="tag">Data Acquisition Platform</div>
+    <h1>DAP <span>Document Classification</span></h1>
+    <p class="subtitle">Purpose-Built Specialist Models</p>
+    <p>QC acceptance rate at ~91%* based on analyst-reviewed events from Feb 1–28, 2026. A calibrated ensemble of three specialist classifiers — now live in production across 76 document categories and 65+ languages.</p>
   </div>
 
   <!-- HEADLINE METRICS -->
@@ -784,12 +832,12 @@
   <div class="metric-banner" style="animation-delay: 0.5s;">
     <div class="metric-item">
       <div class="metric-value" id="metricAcceptance">0%</div>
-      <div class="metric-label">QC Acceptance Rate (Feb backtest)*</div>
+      <div class="metric-label">QC Acceptance Rate<br><span style="font-size:11px;opacity:0.7">Feb 1–28, 2026 backtest*</span></div>
     </div>
     <div class="metric-divider"></div>
     <div class="metric-item">
       <div class="metric-value green" id="metricCategories">0</div>
-      <div class="metric-label">Taxonomy Categories</div>
+      <div class="metric-label">Document Categories</div>
     </div>
     <div class="metric-divider"></div>
     <div class="metric-item">
@@ -805,7 +853,7 @@
 
 
   <!-- OOS DETECTION & ACCEPTANCE RATE IMPACT -->
-  <div class="section-label" style="animation-delay: 0.7s;">02 &mdash; OOS Detection &amp; Acceptance Rate Impact</div>
+  <div class="section-label" style="animation-delay: 0.7s;">02 &mdash; Out-of-Scope Detection &amp; Acceptance Rate Impact</div>
   <div class="impact-section" id="impactSection">
 
     <div class="impact-grid">
@@ -819,7 +867,7 @@
           <div class="rate-prev">up from <span id="rateOld">65%</span> in v1 prod</div>
         </div>
         <div class="rate-formula">
-          65% + (74% fix rate × 35% rejections) ≈ 91%
+          65% base + (74% of out-of-scope errors fixed × 35% rejected) ≈ 91%
         </div>
         <div class="rate-bottom-row">
           <div class="rate-delta" id="rateDelta">+0 pp</div>
@@ -832,8 +880,8 @@
         <div class="oos-card" data-delay="1.8">
           <div class="oos-value teal" id="oosFixRate">0%</div>
           <div class="oos-info">
-            <div class="oos-title">OOS Fix Rate</div>
-            <div class="oos-desc">1,727 of 2,333 OOS errors fixed</div>
+            <div class="oos-title">Out-of-Scope Fix Rate</div>
+            <div class="oos-desc">1,727 of 2,333 noise/out-of-scope errors fixed</div>
           </div>
           <div class="oos-bar-track"><div class="oos-bar teal-bg" data-width="74"></div></div>
         </div>
@@ -841,8 +889,8 @@
         <div class="oos-card" data-delay="1.05">
           <div class="oos-value amber" id="oosPersistent">0</div>
           <div class="oos-info">
-            <div class="oos-title">Persistent OOS</div>
-            <div class="oos-desc">Generally attributable to causal variations in source data</div>
+            <div class="oos-title">Persistent Noise</div>
+            <div class="oos-desc">Remaining out-of-scope docs — largely due to source data variation</div>
           </div>
           <div class="oos-bar-track"><div class="oos-bar amber-bg" data-width="26"></div></div>
         </div>
@@ -850,8 +898,8 @@
         <div class="oos-card" data-delay="1.2">
           <div class="oos-value green" id="oosRegression">0</div>
           <div class="oos-info">
-            <div class="oos-title">New OOS Regressions</div>
-            <div class="oos-desc">No new OOS errors introduced</div>
+            <div class="oos-title">New Regressions</div>
+            <div class="oos-desc">No new out-of-scope errors introduced by v2</div>
           </div>
           <div class="oos-bar-track"><div class="oos-bar green-bg" data-width="0"></div></div>
         </div>
@@ -861,61 +909,15 @@
 
     <!-- Asterisk note -->
     <div class="impact-footnote">
-      * QC acceptance rate is based on events that entered analyst QC review. Events auto-closed by the earlier model were excluded from this analysis as no ground-truth labels are available for those documents.
+      * QC acceptance rate is based on events analysed in QC between Feb 1–28, 2026. Events auto-closed by the earlier model were excluded from this analysis as no ground-truth labels are available for those documents.
     </div>
 
   </div>
 
 
-  <!-- SPECIALIST MODELS -->
-  <div class="section-label" style="animation-delay: 1.4s;">03 &mdash; Base Models</div>
-  <div class="models-grid">
-
-    <div class="model-card" data-delay="1.5">
-      <div class="badge">Embedding Classifier</div>
-      <h3>BGE-M3 + MLP</h3>
-      <p class="desc">1024-dim BGE-M3 embeddings concatenated with <strong>71 engineered features</strong> (doc length, language score, section count, numeric ratio, header patterns) into MLP classifier.</p>
-      <div class="chips">
-        <span class="chip">1024-dim emb</span>
-        <span class="chip">71 features</span>
-        <span class="chip">1095-dim input</span>
-        <span class="chip">76-class output</span>
-      </div>
-      <p class="note">Engineered features = single highest-value addition to the meta-learner</p>
-    </div>
-
-    <div class="model-card" data-delay="1.65">
-      <div class="badge">Nearest Neighbor</div>
-      <h3>Weaviate KNN (k=5)</h3>
-      <p class="desc">Gemini text-embedding-002 vectors indexed in HNSW (DOT product, ef=512). Classifies by <strong>majority vote of 5 nearest neighbors</strong> weighted by cosine similarity.</p>
-      <div class="chips">
-        <span class="chip">Gemini embeddings</span>
-        <span class="chip">HNSW index</span>
-        <span class="chip">k=5 neighbors</span>
-        <span class="chip">DOT product</span>
-      </div>
-      <p class="note">"What does this look like vs. docs analysts already verified?"</p>
-    </div>
-
-    <div class="model-card" data-delay="0.9">
-      <div class="badge">Best Standalone</div>
-      <h3>mmBERT Encoder</h3>
-      <p class="desc">Fine-tuned jhu-clsp/mmBERT (ModernBERT) with Flash Attention 2, BF16, 4096-token context window. <strong>Best individual model: 0.687 macro F1.</strong></p>
-      <div class="chips">
-        <span class="chip">ModernBERT</span>
-        <span class="chip">Flash Attn 2</span>
-        <span class="chip">4096 tokens</span>
-        <span class="chip">BF16</span>
-        <span class="chip">65+ langs</span>
-      </div>
-      <p class="note">Strongest on rare classes — routing override preserves this advantage</p>
-    </div>
-
-  </div>
-
-  <!-- PIPELINE FLOW -->
-  <div class="section-label" style="animation-delay: 2s;">04 &mdash; Live Pipeline</div>
-  <div class="pipeline-section" style="animation-delay: 2.1s;">
+  <!-- PIPELINE FLOW (moved to 03) -->
+  <div class="section-label" style="animation-delay: 1.4s;">03 &mdash; Live Pipeline</div>
+  <div class="pipeline-section" style="animation-delay: 1.5s;">
     <div class="pipeline-track">
 
       <div class="pipeline-hflow" id="pipelineFlow">
@@ -938,15 +940,17 @@
         </div>
         <div class="arrow-right"></div>
 
-        <div class="pipeline-node" data-step="3">
+        <div class="pipeline-node new-component" data-step="3">
           <div class="node-icon feat">⚙️</div>
           <span class="node-label">Feature Engineering</span>
+          <span class="new-badge">NEW</span>
         </div>
         <div class="arrow-right"></div>
 
         <!-- Parallel models as inline stack -->
-        <div class="parallel-inline" id="parallelBranches">
+        <div class="parallel-inline new-component" id="parallelBranches">
           <div class="parallel-inline-label">Parallel Inference</div>
+          <span class="new-badge" style="position:absolute;top:-10px;right:-10px;">NEW</span>
           <div class="p-branch b-teal" data-step="4">
             <span class="p-dot" style="background:var(--teal)"></span>
             <span class="p-name">BGE-M3 + MLP</span>
@@ -962,15 +966,17 @@
         </div>
         <div class="arrow-right"></div>
 
-        <div class="pipeline-node" data-step="7">
+        <div class="pipeline-node new-component" data-step="7">
           <div class="node-icon ensemble">📊</div>
-          <span class="node-label">Ensemble Inference</span>
+          <span class="node-label">Ensemble Stacking</span>
+          <span class="new-badge">NEW</span>
         </div>
         <div class="arrow-right"></div>
 
-        <div class="pipeline-node" data-step="8">
+        <div class="pipeline-node new-component" data-step="8">
           <div class="node-icon calibrate">🎯</div>
           <span class="node-label">Confidence Calibration</span>
+          <span class="new-badge">NEW</span>
         </div>
         <div class="arrow-right"></div>
 
@@ -996,6 +1002,52 @@
     </div>
   </div>
 
+  <!-- SPECIALIST MODELS (moved to 04) -->
+  <div class="section-label" style="animation-delay: 2s;">04 &mdash; Base Models</div>
+  <div class="models-grid">
+
+    <div class="model-card" data-delay="2.1">
+      <div class="badge">Embedding Classifier</div>
+      <h3>BGE-M3 + MLP</h3>
+      <p class="desc">1024-dim BGE-M3 embeddings concatenated with <strong>71 engineered features</strong> (doc length, language score, section count, numeric ratio, header patterns) into MLP classifier.</p>
+      <div class="chips">
+        <span class="chip">1024-dim emb</span>
+        <span class="chip">71 features</span>
+        <span class="chip">1095-dim input</span>
+        <span class="chip">76 categories</span>
+      </div>
+      <p class="note">Engineered features = single highest-value addition to the meta-learner</p>
+    </div>
+
+    <div class="model-card" data-delay="2.25">
+      <div class="badge">Nearest Neighbor</div>
+      <h3>Weaviate KNN (k=5)</h3>
+      <p class="desc">Gemini text-embedding-002 vectors indexed in HNSW (DOT product, ef=512). Classifies by <strong>majority vote of 5 nearest neighbors</strong> weighted by cosine similarity.</p>
+      <div class="chips">
+        <span class="chip">Gemini embeddings</span>
+        <span class="chip">HNSW index</span>
+        <span class="chip">k=5 neighbors</span>
+        <span class="chip">DOT product</span>
+      </div>
+      <p class="note">"What does this look like vs. docs analysts already verified?"</p>
+    </div>
+
+    <div class="model-card" data-delay="2.4">
+      <div class="badge">Best Standalone</div>
+      <h3>mmBERT Encoder</h3>
+      <p class="desc">Fine-tuned jhu-clsp/mmBERT (ModernBERT) with Flash Attention 2, BF16, 4096-token context window. <strong>Best individual model: 0.687 macro F1.</strong></p>
+      <div class="chips">
+        <span class="chip">ModernBERT</span>
+        <span class="chip">Flash Attn 2</span>
+        <span class="chip">4096 tokens</span>
+        <span class="chip">BF16</span>
+        <span class="chip">65+ langs</span>
+      </div>
+      <p class="note">Strongest on rare classes — routing override preserves this advantage</p>
+    </div>
+
+  </div>
+
   <!-- DETAIL CARDS -->
   <div class="section-label" style="animation-delay: 2.3s;">05 &mdash; Under the Hood</div>
   <div class="details-grid">
@@ -1003,7 +1055,7 @@
     <div class="detail-card" data-delay="2.4">
       <div class="detail-header">
         <div class="detail-icon">📈</div>
-        <h4>Ensemble Inference</h4>
+        <h4>Ensemble Stacking</h4>
       </div>
       <p class="detail-body">XGBoost meta-learner stacks <strong>3 × 76 calibrated probabilities + model agreement features = 272-dim</strong> input. Trained with Optuna hyperparameter optimization.</p>
       <span class="detail-stat">64.1% macro F1</span>
