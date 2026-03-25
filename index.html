@@ -19,8 +19,8 @@
     --amber-glow: #fbbf24;
     --coral: #f43f5e;
     --purple: #a78bfa;
-    --slate: #94a3b8;
-    --slate-dim: #64748b;
+    --slate: #b0bfd0;
+    --slate-dim: #8899ad;
     --white: #f1f5f9;
     --white-bright: #ffffff;
     --card-bg: rgba(18, 35, 61, 0.7);
@@ -116,10 +116,10 @@
   /* ─── SECTION TITLES ─── */
   .section-label {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 10.5px;
+    font-size: 11.5px;
     letter-spacing: 3px;
     text-transform: uppercase;
-    color: var(--slate-dim);
+    color: var(--slate);
     margin-bottom: 20px;
     padding-left: 2px;
     opacity: 0;
@@ -821,7 +821,7 @@
 
   <!-- HEADER -->
   <div class="header">
-    <div class="tag">Data Acquisition Platform</div>
+    <div class="tag">1MSCI DAP</div>
     <h1>DAP <span>Document Classification</span></h1>
     <p class="subtitle">Purpose-Built Specialist Models</p>
     <p>QC acceptance rate at ~91%* based on analyst-reviewed events from Feb 1–28, 2026. A calibrated ensemble of three specialist classifiers — now live in production across 76 document categories and 65+ languages.</p>
@@ -869,9 +869,7 @@
         <div class="rate-formula">
           65% base + (74% of out-of-scope errors fixed × 35% rejected) ≈ 91%
         </div>
-        <div class="rate-bottom-row">
-          <div class="rate-delta" id="rateDelta">+0 pp</div>
-        </div>
+
       </div>
 
       <!-- Right: OOS Stat Cards -->
@@ -1199,10 +1197,7 @@
         // Animate the rate numbers
         setTimeout(() => {
           animateCounter(document.getElementById('rateNew'), 91, '%', 1800);
-          // Delta with a delay
-          setTimeout(() => {
-            document.getElementById('rateDelta').textContent = '+26 pp';
-          }, 1400);
+
         }, 300);
 
         // Animate OOS stat cards
